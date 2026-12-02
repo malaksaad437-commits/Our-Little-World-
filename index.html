@@ -24,16 +24,16 @@
       <button class="primary-btn" type="submit">Unlock the gift <span>♡</span></button>
       <p id="lockError" class="error" aria-live="polite"></p>
     </form>
-    <p class="tiny-note">A little surprise is waiting, Sofi.</p>
+    <p class="tiny-note">The first time u told me I love you...</p>
   </section>
 
   <section id="worldScreen" class="hidden">
     <header class="hero">
       <div class="hero-glow"></div>
       <p class="eyebrow">FOR MY FAVORITE PERSON</p>
-      <h2 class="big-love">بحبك</h2>
+      <h2 class="big-love">Love U, my big boi ♡</h2>
       <p class="hero-line">Welcome to <em>our little world</em>.</p>
-      <button id="soundToggle" class="sound-toggle" type="button">♫ <span>Music on</span></button>
+      <button id="soundToggle" class="sound-toggle" type="button">♫ <span>Music loading…</span></button>
     </header>
 
     <section class="memories section-wrap">
@@ -46,14 +46,14 @@
 
     <section class="letter-section section-wrap">
       <p class="eyebrow">A LETTER FOR YOU</p><h2>Something from my heart</h2>
-      <button id="openLetter" class="outline-btn">Open my letter <span>♡</span></button>
+      <button id="openLetter" class="outline-btn" type="button">Open my letter <span>♡</span></button>
       <article id="letter" class="letter hidden">
         <div class="letter-rule"></div>
         <p>مبسوطة إن السنة دي خلصت وإحنا سوا.</p>
-        <p>هو مكنش وقت كتير وإحنا سوا، بس عملنا حاجات كتير بحبها، وبحب إنك موجود فيها طول ما إنت موجود.</p>
-        <p>أنا مبسوطة ومتطمنة، وحابة الوقت اللي إنت معايا فيه.</p>
-        <p>وبحب صوتك اللي دايمًا مطمني، وعيونك حتى وإنت ساكت. بحب أبص عليك بس.</p>
-        <p>إنت حبيب عيوني يا سوفي، وعاوزاك معايا دايمًا ❤️</p>
+        <p>هو مكنش وقت كتير وإحنا سوا بس عملنا حاجات كتير بحبها و بحب إنك موجود فيها طول منتا موجود</p>
+        <p>انا مبسوطه و متطمنه و حابه الوقت الي انت معايا فيه</p>
+        <p>و بحب صوتك الي دايما مطمني و عيونك حتى وانت ساكت بحب ابص عليك بس</p>
+        <p>انت حبيب عيوني يسوفي و عاوزاك معايا دايما</p>
       </article>
     </section>
 
@@ -77,13 +77,14 @@
   </section>
 </main>
 
-<audio id="bgMusic" preload="none" loop></audio>
+<div id="loveReveal" class="love-reveal" aria-hidden="true">Love U, my big boi ♡</div>
+<audio id="bgMusic" preload="auto" loop></audio>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, getDocs, addDoc, query, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-// Firebase configuration for Our Little World
+
 const firebaseConfig = {
-  apiKey: "AIzaSyDodRzIy-4-gfXa8GbGxpdVk1cSjgLZwt9M",
+  apiKey: "AIzaSyDodRzIy-4-gfXa8GbGxpdVk1cSjgLZwt9",
   authDomain: "our-little-world-fb7c9.firebaseapp.com",
   projectId: "our-little-world-fb7c9",
   storageBucket: "our-little-world-fb7c9.firebasestorage.app",
@@ -92,60 +93,149 @@ const firebaseConfig = {
   measurementId: "G-Q51QKVDMJZ"
 };
 
-// Firebase Authentication UID for the site administrator
-const ADMIN_UID = "eNpjqOGaOpWishMSnS0WJk2Mm1k2";
+const $ = id => document.getElementById(id);
+let db = null, musicUrl = "", musicOffset = 0, unlocked = false;
+const audio = $("bgMusic");
 
-
-const $ = (id)=>document.getElementById(id);
-let db, musicUrl = null, musicOffset = 0;
-const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("PASTE_");
-
-$("unlockForm").addEventListener("submit", async (e)=>{
-  e.preventDefault();
-  if($("datePassword").value.trim() !== "0810"){ $("lockError").textContent="Not quite. Try our special date ♡"; return; }
-  $("lockError").textContent="";
-  $("lockScreen").classList.add("hidden");
-  $("worldScreen").classList.remove("hidden");
-  document.body.classList.add("unlocked");
-  const audio=$("bgMusic");
-  if(configured){
-    try {
-      const app=initializeApp(firebaseConfig); db=getFirestore(app);
-      await loadMemories();
-      const musicSnap=await getDoc(doc(db,"site","music"));
-      if(musicSnap.exists()){musicUrl=musicSnap.data().url;musicOffset=Number(musicSnap.data().offset||0);}
-    } catch(err){ console.error(err); }
+try {
+  const app = initializeApp(firebaseConfig);
+  db = getFirestore(app);
+  // Fetch the music settings before the visitor presses Unlock, where possible.
+  const musicSnap = await getDoc(doc(db, "site", "music"));
+  if (musicSnap.exists()) {
+    musicUrl = musicSnap.data().url || "";
+    musicOffset = Math.max(0, Number(musicSnap.data().offset || 0));
+    if (musicUrl) {
+      audio.src = musicUrl;
+      audio.load();
+      $("soundToggle").querySelector("span").textContent = "Ready";
+    }
+  } else {
+    $("soundToggle").querySelector("span").textContent = "Music not added yet";
   }
-  if(musicUrl){ audio.src=musicUrl; audio.currentTime=musicOffset; audio.volume=.55; audio.play().catch(()=>{$("soundToggle").querySelector("span").textContent="Tap for music";}); }
-  else { $("soundToggle").querySelector("span").textContent="Music not set up yet"; }
-});
-$("soundToggle").addEventListener("click",async ()=>{
- const a=$("bgMusic"); if(!a.src)return;
- if(a.paused){try{await a.play();$("soundToggle").querySelector("span").textContent="Music on";}catch(e){}}
- else{a.pause();$("soundToggle").querySelector("span").textContent="Music off";}
-});
-$("openLetter").addEventListener("click",()=>{
- const letter=$("letter");letter.classList.remove("hidden");letter.classList.remove("replay");void letter.offsetWidth;letter.classList.add("replay");$("openLetter").textContent="♡";
-});
-async function loadMemories(){
- const snap=await getDocs(query(collection(db,"memories"),orderBy("createdAt","asc")));
- const grid=$("memoryGrid");grid.innerHTML="";
- if(snap.empty){grid.innerHTML='<div class="empty-state">Our memories will appear here soon ♡</div>';return;}
- for(const d of snap.docs){
-   const m=d.data(); const card=document.createElement("article");card.className="memory-card";
-   const img=document.createElement("img");img.src=m.url;img.alt="A memory";
-   const caption=document.createElement("p");caption.className="memory-caption";caption.textContent=m.caption||"A little moment";
-   const date=document.createElement("p");date.className="memory-date";date.textContent=m.date||"";
-   card.append(img,date,caption);grid.append(card);
- }
+} catch (err) {
+  console.warn("Site setup could not be loaded:", err);
+  $("soundToggle").querySelector("span").textContent = "Music unavailable";
 }
-$("replyForm").addEventListener("submit",async e=>{
- e.preventDefault();const status=$("replyStatus");const body=$("replyText").value.trim();
- if(!body){status.textContent="Write a little something first ♡";return;}
- if(!configured||!db){status.textContent="The message box is not connected yet.";return;}
- try{await addDoc(collection(db,"messages"),{name:$("replyName").value.trim()||"Sofi",message:body,createdAt:Date.now()});$("replyText").value="";$("replyName").value="";status.textContent="Your message has been sent to her. ❤️";}
- catch(err){console.error(err);status.textContent="Couldn't send right now. Please try again.";}
+
+$("unlockForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if ($("datePassword").value.trim() !== "0810") {
+    $("lockError").textContent = "Not quite. Try our special date ♡";
+    return;
+  }
+  if (unlocked) return;
+  unlocked = true;
+  $("lockError").textContent = "";
+  $("lockScreen").classList.add("opening");
+  $("giftWrap").classList.add("gift-opening");
+  $("loveReveal").classList.add("show");
+
+  // Start playback directly from the Unlock tap to respect browser autoplay rules.
+  if (musicUrl) {
+    try {
+      audio.currentTime = musicOffset;
+      audio.volume = 0.55;
+      const playPromise = audio.play();
+      if (playPromise) await playPromise;
+      $("soundToggle").querySelector("span").textContent = "Music on";
+    } catch (err) {
+      $("soundToggle").querySelector("span").textContent = "Tap for music";
+    }
+  } else {
+    $("soundToggle").querySelector("span").textContent = "Music not set up yet";
+  }
+
+  window.setTimeout(async () => {
+    $("loveReveal").classList.remove("show");
+    $("lockScreen").classList.add("hidden");
+    $("worldScreen").classList.remove("hidden");
+    document.body.classList.add("unlocked");
+    if (db) await loadMemories();
+  }, 2400);
 });
 
+$("soundToggle").addEventListener("click", async () => {
+  if (!audio.src) return;
+  if (audio.paused) {
+    try {
+      if (audio.currentTime < musicOffset) audio.currentTime = musicOffset;
+      await audio.play();
+      $("soundToggle").querySelector("span").textContent = "Music on";
+    } catch (err) {
+      $("soundToggle").querySelector("span").textContent = "Tap to retry";
+    }
+  } else {
+    audio.pause();
+    $("soundToggle").querySelector("span").textContent = "Music off";
+  }
+});
+
+$("openLetter").addEventListener("click", () => {
+  const letter = $("letter");
+  letter.classList.remove("hidden", "replay");
+  void letter.offsetWidth;
+  letter.classList.add("replay");
+  $("openLetter").textContent = "♡";
+});
+
+async function loadMemories() {
+  const grid = $("memoryGrid");
+  try {
+    const snap = await getDocs(query(collection(db, "memories"), orderBy("createdAt", "asc")));
+    grid.innerHTML = "";
+    if (snap.empty) {
+      grid.innerHTML = '<div class="empty-state">Our memories will appear here soon ♡</div>';
+      return;
+    }
+    for (const d of snap.docs) {
+      const m = d.data();
+      const card = document.createElement("article");
+      card.className = "memory-card";
+      const img = document.createElement("img");
+      img.src = m.url;
+      img.alt = "A memory";
+      const date = document.createElement("p");
+      date.className = "memory-date";
+      date.textContent = m.date || "";
+      const caption = document.createElement("p");
+      caption.className = "memory-caption";
+      caption.textContent = m.caption || "A little moment";
+      card.append(img, date, caption);
+      grid.append(card);
+    }
+  } catch (err) {
+    console.error(err);
+    grid.innerHTML = '<div class="empty-state">Memories could not load right now.</div>';
+  }
+}
+
+$("replyForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const status = $("replyStatus");
+  const body = $("replyText").value.trim();
+  if (!body) {
+    status.textContent = "Write a little something first ♡";
+    return;
+  }
+  if (!db) {
+    status.textContent = "The message box is not connected right now.";
+    return;
+  }
+  try {
+    await addDoc(collection(db, "messages"), {
+      name: $("replyName").value.trim() || "Sofi",
+      message: body,
+      createdAt: Date.now()
+    });
+    $("replyText").value = "";
+    $("replyName").value = "";
+    status.textContent = "Your message has been sent. ❤️";
+  } catch (err) {
+    console.error(err);
+    status.textContent = "Couldn't send right now. Please try again.";
+  }
+});
 </script>
-</body></html>
+</body>
+</html>
