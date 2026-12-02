@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Our Little World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="gift-page">
+<div class="grain"></div>
+<main>
+  <section id="lockScreen" class="screen lock-screen">
+    <div class="eyebrow">A LITTLE WORLD, JUST FOR YOU</div>
+    <div class="gift-wrap" id="giftWrap" aria-label="Gift box">
+      <div class="gift-lid"><span></span></div><div class="gift-box"><i></i></div>
+      <div class="gift-ribbon"></div>
+    </div>
+    <h1>Our Little World</h1>
+    <p class="sub">Some dates stay with us forever.</p>
+    <form id="unlockForm" class="date-form">
+      <label for="datePassword">ENTER OUR SPECIAL DATE</label>
+      <input id="datePassword" inputmode="numeric" maxlength="4" placeholder="DDMM" autocomplete="off" required>
+      <button class="primary-btn" type="submit">Unlock the gift <span>♡</span></button>
+      <p id="lockError" class="error" aria-live="polite"></p>
+    </form>
+    <p class="tiny-note">A little surprise is waiting, Sofi.</p>
+  </section>
+
+  <section id="worldScreen" class="hidden">
+    <header class="hero">
+      <div class="hero-glow"></div>
+      <p class="eyebrow">FOR MY FAVORITE PERSON</p>
+      <h2 class="big-love">بحبك</h2>
+      <p class="hero-line">Welcome to <em>our little world</em>.</p>
+      <button id="soundToggle" class="sound-toggle" type="button">♫ <span>Music on</span></button>
+    </header>
+
+    <section class="memories section-wrap">
+      <p class="eyebrow">CHAPTER ONE</p><h2>Our memories</h2>
+      <p class="section-intro">Little moments, kept close forever.</p>
+      <div id="memoryGrid" class="memory-grid">
+        <div class="empty-state">Our memories will appear here soon ♡</div>
+      </div>
+    </section>
+
+    <section class="letter-section section-wrap">
+      <p class="eyebrow">A LETTER FOR YOU</p><h2>Something from my heart</h2>
+      <button id="openLetter" class="outline-btn">Open my letter <span>♡</span></button>
+      <article id="letter" class="letter hidden">
+        <div class="letter-rule"></div>
+        <p>مبسوطة إن السنة دي خلصت وإحنا سوا.</p>
+        <p>هو مكنش وقت كتير وإحنا سوا، بس عملنا حاجات كتير بحبها، وبحب إنك موجود فيها طول ما إنت موجود.</p>
+        <p>أنا مبسوطة ومتطمنة، وحابة الوقت اللي إنت معايا فيه.</p>
+        <p>وبحب صوتك اللي دايمًا مطمني، وعيونك حتى وإنت ساكت. بحب أبص عليك بس.</p>
+        <p>إنت حبيب عيوني يا سوفي، وعاوزاك معايا دايمًا ❤️</p>
+      </article>
+    </section>
+
+    <section class="reply-section section-wrap">
+      <p class="eyebrow">YOUR TURN</p><h2>A message for me?</h2>
+      <p class="section-intro">I'd love to know what's in your heart.</p>
+      <form id="replyForm" class="reply-form">
+        <input id="replyName" maxlength="40" placeholder="Your name (optional)">
+        <textarea id="replyText" maxlength="3000" rows="6" placeholder="Write me anything..."></textarea>
+        <button class="primary-btn" type="submit">Send your message ♡</button>
+        <p id="replyStatus" class="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <footer class="ending">
+      <div class="tiny-heart">♥</div>
+      <p class="eyebrow">TO BE CONTINUED</p>
+      <h2>Another year, another thousand memories to make with you.</h2>
+      <p class="footer-small">With love, always.</p>
+    </footer>
+  </section>
+</main>
+
+<audio id="bgMusic" preload="none" loop></audio>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getFirestore, collection, getDocs, addDoc, query, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+// Firebase configuration for Our Little World
+const firebaseConfig = {
+  apiKey: "AIzaSyDodRzIy-4-gfXa8GbGxpdVk1cSjgLZwt9M",
+  authDomain: "our-little-world-fb7c9.firebaseapp.com",
+  projectId: "our-little-world-fb7c9",
+  storageBucket: "our-little-world-fb7c9.firebasestorage.app",
+  messagingSenderId: "565364138094",
+  appId: "1:565364138094:web:fb16f51267b72e7832867f",
+  measurementId: "G-Q51QKVDMJZ"
+};
+
+// Firebase Authentication UID for the site administrator
+const ADMIN_UID = "eNpjqOGaOpWishMSnS0WJk2Mm1k2";
+
+
+const $ = (id)=>document.getElementById(id);
+let db, musicUrl = null, musicOffset = 0;
+const configured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("PASTE_");
+
+$("unlockForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  if($("datePassword").value.trim() !== "0810"){ $("lockError").textContent="Not quite. Try our special date ♡"; return; }
+  $("lockError").textContent="";
+  $("lockScreen").classList.add("hidden");
+  $("worldScreen").classList.remove("hidden");
+  document.body.classList.add("unlocked");
+  const audio=$("bgMusic");
+  if(configured){
+    try {
+      const app=initializeApp(firebaseConfig); db=getFirestore(app);
+      await loadMemories();
+      const musicSnap=await getDoc(doc(db,"site","music"));
+      if(musicSnap.exists()){musicUrl=musicSnap.data().url;musicOffset=Number(musicSnap.data().offset||0);}
+    } catch(err){ console.error(err); }
+  }
+  if(musicUrl){ audio.src=musicUrl; audio.currentTime=musicOffset; audio.volume=.55; audio.play().catch(()=>{$("soundToggle").querySelector("span").textContent="Tap for music";}); }
+  else { $("soundToggle").querySelector("span").textContent="Music not set up yet"; }
+});
+$("soundToggle").addEventListener("click",async ()=>{
+ const a=$("bgMusic"); if(!a.src)return;
+ if(a.paused){try{await a.play();$("soundToggle").querySelector("span").textContent="Music on";}catch(e){}}
+ else{a.pause();$("soundToggle").querySelector("span").textContent="Music off";}
+});
+$("openLetter").addEventListener("click",()=>{
+ const letter=$("letter");letter.classList.remove("hidden");letter.classList.remove("replay");void letter.offsetWidth;letter.classList.add("replay");$("openLetter").textContent="♡";
+});
+async function loadMemories(){
+ const snap=await getDocs(query(collection(db,"memories"),orderBy("createdAt","asc")));
+ const grid=$("memoryGrid");grid.innerHTML="";
+ if(snap.empty){grid.innerHTML='<div class="empty-state">Our memories will appear here soon ♡</div>';return;}
+ for(const d of snap.docs){
+   const m=d.data(); const card=document.createElement("article");card.className="memory-card";
+   const img=document.createElement("img");img.src=m.url;img.alt="A memory";
+   const caption=document.createElement("p");caption.className="memory-caption";caption.textContent=m.caption||"A little moment";
+   const date=document.createElement("p");date.className="memory-date";date.textContent=m.date||"";
+   card.append(img,date,caption);grid.append(card);
+ }
+}
+$("replyForm").addEventListener("submit",async e=>{
+ e.preventDefault();const status=$("replyStatus");const body=$("replyText").value.trim();
+ if(!body){status.textContent="Write a little something first ♡";return;}
+ if(!configured||!db){status.textContent="The message box is not connected yet.";return;}
+ try{await addDoc(collection(db,"messages"),{name:$("replyName").value.trim()||"Sofi",message:body,createdAt:Date.now()});$("replyText").value="";$("replyName").value="";status.textContent="Your message has been sent to her. ❤️";}
+ catch(err){console.error(err);status.textContent="Couldn't send right now. Please try again.";}
+});
+
+</script>
+</body></html>
