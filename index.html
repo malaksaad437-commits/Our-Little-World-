@@ -18,6 +18,25 @@ input{background:#100b0e;border:1px solid #67404a;color:var(--cream);padding:14p
 @keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 header{text-align:center;padding:70px 20px 30px}header h2{font-size:clamp(40px,9vw,68px);font-weight:400;margin:8px 0;color:var(--champ)}.film{max-width:900px;margin:auto;padding:10px 18px 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:26px}.frame{background:#100c0e;padding:10px 10px 20px;border:1px solid #34232a;box-shadow:0 18px 50px #0008;cursor:pointer;transition:transform .35s}.frame:hover{transform:translateY(-5px)}.frame img{width:100%;height:380px;object-fit:cover;display:block;filter:saturate(.82)}.frame figcaption{text-align:center;color:var(--champ);font-style:italic;font-size:21px;padding-top:14px}.letter-wrap{padding:70px 20px 100px;text-align:center}.envelope{margin:30px auto;width:220px;height:140px;background:linear-gradient(140deg,#68172d,#330a19);position:relative;cursor:pointer;display:grid;place-items:center;border:1px solid #a77a65;box-shadow:0 20px 45px #0008}.seal{border-radius:50%;width:70px;height:70px;background:#4c0d20;border:1px solid var(--champ);display:grid;place-items:center;color:var(--champ);font-size:12px;text-align:center;padding:8px}.letter{max-width:650px;margin:32px auto;background:#eee3d0;color:#27191a;padding:28px 24px;font:22px/2 "Amiri",serif;text-align:right;min-height:100px;white-space:pre-wrap}.ending{padding:50px 20px 90px;text-align:center;color:var(--champ);font-size:27px;font-style:italic}.progress{position:fixed;top:0;left:0;height:3px;background:var(--champ);width:0;z-index:20}#lightbox{position:fixed;inset:0;background:#050405ed;z-index:30;display:none;place-items:center;padding:20px}#lightbox img{max-width:95vw;max-height:90svh;object-fit:contain}.heart{position:fixed;pointer-events:none;color:#8b263c;animation:float 5s linear forwards;z-index:10}@keyframes float{to{transform:translateY(-100vh);opacity:0}}
 @media(max-width:520px){.frame img{height:330px}}
+
+/* Cinematic upgrade */
+.gift-box:after{content:"";position:absolute;left:78px;top:0;width:32px;height:100%;background:linear-gradient(90deg,#b99a68,#e4d1a8,#9b7749)}
+.bow{z-index:4;filter:drop-shadow(0 3px 5px #0009)}
+.bow:before{content:"";position:absolute;z-index:-1;left:13px;top:24px;width:14px;height:105px;background:linear-gradient(90deg,#8d7048,#e7d4a7,#a18453);clip-path:polygon(0 0,100% 0,90% 100%,50% 88%,10% 100%)}
+.film{position:relative;width:min(100%,900px);height:560px;margin:0 auto 10px;padding:0;perspective:1400px;transform-style:preserve-3d;overflow:visible}
+.frame{position:absolute;left:50%;top:50%;width:min(56vw,290px);height:410px;margin:0;padding:9px;background:linear-gradient(145deg,#24141b,#090708 65%);border:1px solid #8f6d56;box-shadow:0 28px 70px #000b,0 0 28px #6b183044;transform-style:preserve-3d;backface-visibility:hidden;cursor:pointer;animation:orbit 30s linear infinite;animation-delay:calc(var(--i)*-6s)}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.8) contrast(1.06);border:1px solid #5b3940}
+.frame:hover{filter:brightness(1.16);animation-play-state:paused}
+@keyframes orbit{from{transform:translate(-50%,-50%) rotateY(0deg) translateZ(320px) rotateY(0deg)}to{transform:translate(-50%,-50%) rotateY(360deg) translateZ(320px) rotateY(-360deg)}}
+.gallery-line{text-align:center;color:var(--champ);font-style:italic;font-size:clamp(22px,5vw,30px);padding:10px 20px 75px}
+.envelope{width:240px;height:155px;transform-style:preserve-3d;perspective:900px;transition:transform .7s,box-shadow .7s}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#8a3449,#4b1023);clip-path:polygon(0 0,100% 0,50% 62%);transform-origin:top;transform:rotateX(0);transition:transform 1.15s cubic-bezier(.2,.75,.2,1);z-index:2;border-bottom:1px solid #bd9477}
+.envelope:after{content:"";position:absolute;inset:0;background:linear-gradient(35deg,#300914,#6c1a32);clip-path:polygon(0 100%,0 0,50% 60%,100% 0,100% 100%);z-index:1}
+.envelope.opened{transform:translateY(18px) scale(.97);box-shadow:0 32px 70px #000b}
+.envelope.opened:before{transform:rotateX(180deg);z-index:0}
+.seal{position:relative;z-index:3;transition:opacity .3s}
+.envelope.opened .seal{opacity:0}
+@media(max-width:600px){.film{height:430px;perspective:900px}.frame{width:190px;height:285px}@keyframes orbit{from{transform:translate(-50%,-50%) rotateY(0deg) translateZ(205px) rotateY(0deg)}to{transform:translate(-50%,-50%) rotateY(360deg) translateZ(205px) rotateY(-360deg)}}}
 </style>
 </head>
 <body>
@@ -35,7 +54,7 @@ header{text-align:center;padding:70px 20px 30px}header h2{font-size:clamp(40px,9
 <section class="screen hidden" id="reveal"><div><div class="eyebrow">A little something for you</div><div class="reveal-title">Love U, my big boi ♡</div></div></section>
 <main id="memories" class="hidden">
  <header><div class="eyebrow">The moments I keep</div><h2>Our memories</h2><p>Little scenes from our little world.</p></header>
- <section class="film" id="film"></section>
+ <section class="film" id="film"></section><p class="gallery-line">As long as we’re together, we’ll make even more memories.</p>
  <section class="letter-wrap"><div class="eyebrow">A letter for you</div><h2 style="font-size:42px;font-weight:400">Whenever you're ready</h2><div class="envelope" id="envelope"><div class="seal">Open my letter</div></div><div class="letter hidden" id="letter" dir="rtl"></div></section>
  <section class="letter-wrap"><div class="eyebrow">Your turn</div><h2 style="font-size:38px;font-weight:400">Leave me a little note</h2><textarea id="reply" placeholder="Write anything you want..." style="width:min(100%,560px);min-height:130px;background:#100b0e;color:var(--cream);border:1px solid #67404a;padding:16px;font:18px Georgia"></textarea><p style="font-size:14px">This note stays on this device only.</p><button class="action" id="saveReply">Save note on this device</button><div id="saved" class="hint"></div></section>
  <div class="ending">Another year, another thousand memories to make with you.</div>
@@ -52,12 +71,12 @@ const photos=[
  ['photo5.jpg','Us, always']
 ];
 const film=document.getElementById('film');
-photos.forEach(([src,caption],i)=>{const f=document.createElement('figure');f.className='frame';const img=document.createElement('img');img.src=i>=3?src:raw+src;img.alt='Our memory';const cap=document.createElement('figcaption');cap.textContent=caption;f.append(img,cap);f.onclick=()=>{const lb=document.getElementById('lightbox');lb.querySelector('img').src=img.src;lb.style.display='grid'};film.append(f)});
+photos.forEach(([src],i)=>{const f=document.createElement('figure');f.className='frame';f.style.setProperty('--i',i);const img=document.createElement('img');img.src=i>=3?src:raw+src;img.alt='Our memory';f.append(img);f.onclick=()=>{const lb=document.getElementById('lightbox');lb.querySelector('img').src=img.src;lb.style.display='grid'};film.append(f)});
 const letterText='مبسوطة إن السنة دي خلصت وإحنا سوا. هو مكنش وقت كتير وإحنا سوا بس عملنا حاجات كتير بحبها و بحب إنك موجود فيها طول منتا موجود انا مبسوطه و متطمنه و حابه الوقت الي انت معايا فيه و بحب صوتك الي دايما مطمني و عيونك حتى وانت ساكت بحب ابص عليك بس انت حبيب عيوني يسوفي و عاوزاك معايا دايما';
 const $=id=>document.getElementById(id);
-$('unlock').onclick=async()=>{if($('code').value!=='0810'){$('error').textContent='Not quite. Try again.';return}$('error').textContent='';$('gift').classList.add('open');try{await $('music').play()}catch(e){}setTimeout(()=>{$('lock').classList.add('hidden');$('reveal').classList.remove('hidden');setTimeout(()=>{$('reveal').classList.add('hidden');$('memories').classList.remove('hidden')},2600)},950)};
+$('unlock').onclick=async()=>{if($('code').value!=='0810'){$('error').textContent='Not quite. Try again.';return}$('error').textContent='';$('gift').classList.add('open');try{$('music').currentTime=17.2;await $('music').play()}catch(e){$('music').addEventListener('loadedmetadata',()=>{$('music').currentTime=17.2;$('music').play().catch(()=>{})},{once:true})}setTimeout(()=>{$('lock').classList.add('hidden');$('reveal').classList.remove('hidden');setTimeout(()=>{$('reveal').classList.add('hidden');$('memories').classList.remove('hidden')},2600)},950)};
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')$('unlock').click()});
-$('envelope').onclick=()=>{const el=$('letter');el.classList.remove('hidden');$('envelope').style.opacity='.55';el.textContent='';let i=0;const timer=setInterval(()=>{el.textContent+=letterText[i++]||'';if(i>=letterText.length)clearInterval(timer)},42)};
+$('envelope').onclick=()=>{if($('envelope').classList.contains('opened'))return;$('envelope').classList.add('opened');const el=$('letter');setTimeout(()=>{el.classList.remove('hidden');el.textContent='';let i=0;const timer=setInterval(()=>{el.textContent+=letterText[i++]||'';if(i>=letterText.length)clearInterval(timer)},42)},850)};
 $('lightbox').onclick=()=>{$('lightbox').style.display='none'};
 $('saveReply').onclick=()=>{localStorage.setItem('ourLittleWorldReply',$('reply').value);$('saved').textContent='Saved on this device.'};
 window.addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;$('progress').style.width=(max>0?scrollY/max*100:0)+'%'});
