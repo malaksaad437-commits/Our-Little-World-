@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10090d">
 <title>Our Little World</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -9,76 +10,100 @@
 </head>
 <body class="gift-page">
 <div class="grain"></div>
+<div id="floatingHearts" class="floating-hearts" aria-hidden="true"></div>
+<div id="progressTrack" class="progress-track hidden"><span id="progressBar"></span></div>
+
 <main>
-  <section id="lockScreen" class="screen lock-screen">
-    <div class="eyebrow">A LITTLE WORLD, JUST FOR YOU</div>
-    <div class="gift-wrap" id="giftWrap" aria-label="Gift box">
-      <div class="gift-lid"><span></span></div><div class="gift-box"><i></i></div>
-      <div class="gift-ribbon"></div>
+<section id="lockScreen" class="screen lock-screen">
+  <p class="eyebrow">A LITTLE WORLD, JUST FOR YOU</p>
+  <div class="gift-stage" id="giftWrap" aria-label="A burgundy gift box">
+    <div class="gift-aura"></div>
+    <div class="gift-lid"><span></span></div>
+    <div class="gift-box"><i></i></div>
+    <div class="gift-bow"></div>
+    <div class="gift-spark spark-one">✦</div><div class="gift-spark spark-two">✧</div>
+  </div>
+  <h1>Our Little World</h1>
+  <p class="sub">Some dates stay with us forever.</p>
+  <form id="unlockForm" class="date-form">
+    <label for="datePassword">ENTER OUR SPECIAL DATE</label>
+    <input id="datePassword" inputmode="numeric" maxlength="4" placeholder="DDMM" autocomplete="off" required>
+    <button class="primary-btn" type="submit">Unlock the gift <span>♡</span></button>
+    <p id="lockError" class="error" aria-live="polite"></p>
+  </form>
+  <p class="tiny-note">The first time u told me I love you...</p>
+</section>
+
+<section id="worldScreen" class="hidden">
+  <header class="hero">
+    <div class="hero-glow"></div>
+    <p class="eyebrow hero-kicker">FOR MY FAVORITE PERSON</p>
+    <h2 class="big-love">Love U, my big boi ♡</h2>
+    <p class="hero-line">Welcome to <em>our little world</em>.</p>
+    <button id="soundToggle" class="sound-toggle" type="button">♫ <span>Music loading…</span></button>
+    <div class="scroll-cue">SCROLL TO OUR MEMORIES <span>↓</span></div>
+  </header>
+
+  <section class="memories section-wrap" id="memoriesSection">
+    <p class="eyebrow">CHAPTER ONE</p><h2>Our memories</h2>
+    <p class="section-intro">Little moments, kept close forever.</p>
+    <div id="memoryGrid" class="memory-grid">
+      <div class="empty-state">Our memories will appear here soon ♡</div>
     </div>
-    <h1>Our Little World</h1>
-    <p class="sub">Some dates stay with us forever.</p>
-    <form id="unlockForm" class="date-form">
-      <label for="datePassword">ENTER OUR SPECIAL DATE</label>
-      <input id="datePassword" inputmode="numeric" maxlength="4" placeholder="DDMM" autocomplete="off" required>
-      <button class="primary-btn" type="submit">Unlock the gift <span>♡</span></button>
-      <p id="lockError" class="error" aria-live="polite"></p>
+  </section>
+
+  <section class="letter-section section-wrap" id="letterSection">
+    <p class="eyebrow">SEALED WITH LOVE</p>
+    <h2>A little something for you</h2>
+    <p class="section-intro">There's something I want you to keep.</p>
+    <button id="openLetter" class="envelope-button" type="button" aria-label="Open my letter">
+      <span class="envelope">
+        <span class="envelope-paper"></span>
+        <span class="envelope-flap"></span>
+        <span class="envelope-seal">Open my letter</span>
+      </span>
+    </button>
+    <p class="envelope-hint">A letter, sealed just for you.</p>
+    <article id="letter" class="letter hidden" aria-live="polite">
+      <div class="letter-rule"></div>
+      <p data-letter="مبسوطة إن السنة دي خلصت وإحنا سوا."></p>
+      <p data-letter="هو مكنش وقت كتير وإحنا سوا بس عملنا حاجات كتير بحبها و بحب إنك موجود فيها طول منتا موجود"></p>
+      <p data-letter="انا مبسوطه و متطمنه و حابه الوقت الي انت معايا فيه"></p>
+      <p data-letter="و بحب صوتك الي دايما مطمني و عيونك حتى وانت ساكت بحب ابص عليك بس"></p>
+      <p data-letter="انت حبيب عيوني يسوفي و عاوزاك معايا دايما"></p>
+    </article>
+  </section>
+
+  <section class="reply-section section-wrap">
+    <p class="eyebrow">YOUR TURN</p><h2>A message for me?</h2>
+    <p class="section-intro">I'd love to know what's in your heart.</p>
+    <form id="replyForm" class="reply-form">
+      <input id="replyName" maxlength="40" placeholder="Your name (optional)">
+      <textarea id="replyText" maxlength="3000" rows="6" placeholder="Write me anything..."></textarea>
+      <button class="primary-btn" type="submit">Send your message ♡</button>
+      <p id="replyStatus" class="status" aria-live="polite"></p>
     </form>
-    <p class="tiny-note">The first time u told me I love you...</p>
   </section>
 
-  <section id="worldScreen" class="hidden">
-    <header class="hero">
-      <div class="hero-glow"></div>
-      <p class="eyebrow">FOR MY FAVORITE PERSON</p>
-      <h2 class="big-love">Love U, my big boi ♡</h2>
-      <p class="hero-line">Welcome to <em>our little world</em>.</p>
-      <button id="soundToggle" class="sound-toggle" type="button">♫ <span>Music loading…</span></button>
-    </header>
-
-    <section class="memories section-wrap">
-      <p class="eyebrow">CHAPTER ONE</p><h2>Our memories</h2>
-      <p class="section-intro">Little moments, kept close forever.</p>
-      <div id="memoryGrid" class="memory-grid">
-        <div class="empty-state">Our memories will appear here soon ♡</div>
-      </div>
-    </section>
-
-    <section class="letter-section section-wrap">
-      <p class="eyebrow">A LETTER FOR YOU</p><h2>Something from my heart</h2>
-      <button id="openLetter" class="outline-btn" type="button">Open my letter <span>♡</span></button>
-      <article id="letter" class="letter hidden">
-        <div class="letter-rule"></div>
-        <p>مبسوطة إن السنة دي خلصت وإحنا سوا.</p>
-        <p>هو مكنش وقت كتير وإحنا سوا بس عملنا حاجات كتير بحبها و بحب إنك موجود فيها طول منتا موجود</p>
-        <p>انا مبسوطه و متطمنه و حابه الوقت الي انت معايا فيه</p>
-        <p>و بحب صوتك الي دايما مطمني و عيونك حتى وانت ساكت بحب ابص عليك بس</p>
-        <p>انت حبيب عيوني يسوفي و عاوزاك معايا دايما</p>
-      </article>
-    </section>
-
-    <section class="reply-section section-wrap">
-      <p class="eyebrow">YOUR TURN</p><h2>A message for me?</h2>
-      <p class="section-intro">I'd love to know what's in your heart.</p>
-      <form id="replyForm" class="reply-form">
-        <input id="replyName" maxlength="40" placeholder="Your name (optional)">
-        <textarea id="replyText" maxlength="3000" rows="6" placeholder="Write me anything..."></textarea>
-        <button class="primary-btn" type="submit">Send your message ♡</button>
-        <p id="replyStatus" class="status" aria-live="polite"></p>
-      </form>
-    </section>
-
-    <footer class="ending">
-      <div class="tiny-heart">♥</div>
-      <p class="eyebrow">TO BE CONTINUED</p>
-      <h2>Another year, another thousand memories to make with you.</h2>
-      <p class="footer-small">With love, always.</p>
-    </footer>
-  </section>
+  <footer class="ending">
+    <div class="tiny-heart">♥</div>
+    <p class="eyebrow">TO BE CONTINUED</p>
+    <h2>Another year, another thousand memories to make with you.</h2>
+    <p class="footer-small">With love, always.</p>
+  </footer>
+</section>
 </main>
 
-<div id="loveReveal" class="love-reveal" aria-hidden="true">Love U, my big boi ♡</div>
+<div id="loveReveal" class="love-reveal" aria-hidden="true">
+  <span class="reveal-kicker">A LITTLE WORLD, JUST FOR YOU</span>
+  <span class="reveal-title">Love U, my big boi ♡</span>
+</div>
+<div id="imageLightbox" class="image-lightbox hidden" role="dialog" aria-modal="true" aria-label="Memory photo">
+  <button id="closeLightbox" type="button" aria-label="Close image">×</button>
+  <img id="lightboxImage" alt="Our memory"><p id="lightboxCaption"></p>
+</div>
 <audio id="bgMusic" preload="auto" loop></audio>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getFirestore, collection, getDocs, addDoc, query, orderBy, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -92,27 +117,20 @@ const firebaseConfig = {
   appId: "1:565364138094:web:fb16f51267b72e7832867f",
   measurementId: "G-Q51QKVDMJZ"
 };
-
 const $ = id => document.getElementById(id);
-let db = null, musicUrl = "", musicOffset = 0, unlocked = false;
+let db = null, musicUrl = "", musicOffset = 0, unlocked = false, letterStarted = false;
 const audio = $("bgMusic");
 
 try {
   const app = initializeApp(firebaseConfig);
   db = getFirestore(app);
-  // Fetch the music settings before the visitor presses Unlock, where possible.
   const musicSnap = await getDoc(doc(db, "site", "music"));
   if (musicSnap.exists()) {
     musicUrl = musicSnap.data().url || "";
     musicOffset = Math.max(0, Number(musicSnap.data().offset || 0));
-    if (musicUrl) {
-      audio.src = musicUrl;
-      audio.load();
-      $("soundToggle").querySelector("span").textContent = "Ready";
-    }
-  } else {
-    $("soundToggle").querySelector("span").textContent = "Music not added yet";
-  }
+    if (musicUrl) { audio.src = musicUrl; audio.load(); $("soundToggle").querySelector("span").textContent = "Ready"; }
+    else $("soundToggle").querySelector("span").textContent = "Music not added yet";
+  } else $("soundToggle").querySelector("span").textContent = "Music not added yet";
 } catch (err) {
   console.warn("Site setup could not be loaded:", err);
   $("soundToggle").querySelector("span").textContent = "Music unavailable";
@@ -131,28 +149,31 @@ $("unlockForm").addEventListener("submit", async e => {
   $("giftWrap").classList.add("gift-opening");
   $("loveReveal").classList.add("show");
 
-  // Start playback directly from the Unlock tap to respect browser autoplay rules.
+  // Playback is initiated by the visitor's Unlock tap, as browsers block unsolicited audio.
   if (musicUrl) {
     try {
-      audio.currentTime = musicOffset;
       audio.volume = 0.55;
-      const playPromise = audio.play();
-      if (playPromise) await playPromise;
+      audio.currentTime = musicOffset;
+      await audio.play();
       $("soundToggle").querySelector("span").textContent = "Music on";
     } catch (err) {
       $("soundToggle").querySelector("span").textContent = "Tap for music";
     }
-  } else {
-    $("soundToggle").querySelector("span").textContent = "Music not set up yet";
-  }
+  } else $("soundToggle").querySelector("span").textContent = "Music not set up yet";
 
   window.setTimeout(async () => {
     $("loveReveal").classList.remove("show");
-    $("lockScreen").classList.add("hidden");
-    $("worldScreen").classList.remove("hidden");
-    document.body.classList.add("unlocked");
-    if (db) await loadMemories();
-  }, 2400);
+    $("lockScreen").classList.add("screen-exit");
+    window.setTimeout(async () => {
+      $("lockScreen").classList.add("hidden");
+      $("worldScreen").classList.remove("hidden");
+      $("progressTrack").classList.remove("hidden");
+      document.body.classList.add("unlocked");
+      startProgress();
+      createHearts();
+      if (db) await loadMemories();
+    }, 650);
+  }, 2300);
 });
 
 $("soundToggle").addEventListener("click", async () => {
@@ -162,22 +183,67 @@ $("soundToggle").addEventListener("click", async () => {
       if (audio.currentTime < musicOffset) audio.currentTime = musicOffset;
       await audio.play();
       $("soundToggle").querySelector("span").textContent = "Music on";
-    } catch (err) {
-      $("soundToggle").querySelector("span").textContent = "Tap to retry";
-    }
+    } catch { $("soundToggle").querySelector("span").textContent = "Tap to retry"; }
   } else {
     audio.pause();
     $("soundToggle").querySelector("span").textContent = "Music off";
   }
 });
 
-$("openLetter").addEventListener("click", () => {
-  const letter = $("letter");
-  letter.classList.remove("hidden", "replay");
-  void letter.offsetWidth;
-  letter.classList.add("replay");
-  $("openLetter").textContent = "♡";
+$("openLetter").addEventListener("click", async () => {
+  if (letterStarted) return;
+  letterStarted = true;
+  $("openLetter").classList.add("envelope-opened");
+  $("letter").classList.remove("hidden");
+  $("letter").classList.add("letter-visible");
+  await new Promise(resolve => setTimeout(resolve, 700));
+  const paragraphs = [...$("letter").querySelectorAll("[data-letter]")];
+  for (const p of paragraphs) {
+    const fullText = p.dataset.letter;
+    p.classList.add("typing");
+    for (const char of fullText) {
+      p.textContent += char;
+      await new Promise(resolve => setTimeout(resolve, char === "،" || char === "." ? 170 : 42));
+    }
+    p.classList.remove("typing");
+    await new Promise(resolve => setTimeout(resolve, 300));
+  }
 });
+
+function openLightbox(url, caption) {
+  $("lightboxImage").src = url;
+  $("lightboxCaption").textContent = caption;
+  $("imageLightbox").classList.remove("hidden");
+  document.body.classList.add("modal-open");
+}
+function closeLightbox() {
+  $("imageLightbox").classList.add("hidden");
+  document.body.classList.remove("modal-open");
+}
+$("closeLightbox").addEventListener("click", closeLightbox);
+$("imageLightbox").addEventListener("click", e => { if (e.target === $("imageLightbox")) closeLightbox(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+
+function startProgress() {
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    $("progressBar").style.width = (max > 0 ? scrollY / max * 100 : 0) + "%";
+  };
+  addEventListener("scroll", update, { passive: true });
+  update();
+}
+function createHearts() {
+  const host = $("floatingHearts");
+  if (host.childElementCount) return;
+  for (let i = 0; i < 12; i++) {
+    const heart = document.createElement("span");
+    heart.textContent = Math.random() > .5 ? "♡" : "✧";
+    heart.style.left = (Math.random() * 100) + "%";
+    heart.style.animationDelay = (Math.random() * 12) + "s";
+    heart.style.animationDuration = (15 + Math.random() * 12) + "s";
+    host.append(heart);
+  }
+}
 
 async function loadMemories() {
   const grid = $("memoryGrid");
@@ -188,22 +254,20 @@ async function loadMemories() {
       grid.innerHTML = '<div class="empty-state">Our memories will appear here soon ♡</div>';
       return;
     }
-    for (const d of snap.docs) {
+    snap.forEach(d => {
       const m = d.data();
       const card = document.createElement("article");
       card.className = "memory-card";
       const img = document.createElement("img");
-      img.src = m.url;
-      img.alt = "A memory";
+      img.src = m.url; img.alt = "A memory"; img.loading = "lazy";
       const date = document.createElement("p");
-      date.className = "memory-date";
-      date.textContent = m.date || "";
+      date.className = "memory-date"; date.textContent = m.date || "";
       const caption = document.createElement("p");
-      caption.className = "memory-caption";
-      caption.textContent = m.caption || "A little moment";
+      caption.className = "memory-caption"; caption.textContent = m.caption || "A little moment";
       card.append(img, date, caption);
+      card.addEventListener("click", () => openLightbox(m.url, m.caption || m.date || "Our memory"));
       grid.append(card);
-    }
+    });
   } catch (err) {
     console.error(err);
     grid.innerHTML = '<div class="empty-state">Memories could not load right now.</div>';
@@ -214,22 +278,15 @@ $("replyForm").addEventListener("submit", async e => {
   e.preventDefault();
   const status = $("replyStatus");
   const body = $("replyText").value.trim();
-  if (!body) {
-    status.textContent = "Write a little something first ♡";
-    return;
-  }
-  if (!db) {
-    status.textContent = "The message box is not connected right now.";
-    return;
-  }
+  if (!body) { status.textContent = "Write a little something first ♡"; return; }
+  if (!db) { status.textContent = "The message box is not connected right now."; return; }
   try {
     await addDoc(collection(db, "messages"), {
       name: $("replyName").value.trim() || "Sofi",
       message: body,
       createdAt: Date.now()
     });
-    $("replyText").value = "";
-    $("replyName").value = "";
+    $("replyText").value = ""; $("replyName").value = "";
     status.textContent = "Your message has been sent. ❤️";
   } catch (err) {
     console.error(err);

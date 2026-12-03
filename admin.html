@@ -29,7 +29,7 @@
     <section class="panel"><h3>His messages to you</h3><div id="messagesList" class="messages-list"><p class="muted">Loading…</p></div></section>
     <section class="panel">
       <h3>Our song</h3>
-      <p class="muted">Upload an audio file here. The upload uses your Cloudinary unsigned preset, not Firebase Storage, so it should not ask for a Firebase billing account. The Cloudinary preset must allow unsigned uploads and audio/video files.</p>
+      <p class="muted">Upload an audio file here. This uses your Cloudinary unsigned preset, not Firebase Storage. The preset must allow unsigned uploads and audio/video files. Do not add a payment method if Cloudinary asks you to upgrade.</p>
       <form id="musicForm" class="memory-form">
         <label>Choose an audio file<input id="musicFile" type="file" accept="audio/*" required></label>
         <label>Start at (seconds)<input id="musicOffset" type="number" min="0" step="0.1" value="0"></label>
@@ -43,7 +43,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, addDoc, getDocs, query, orderBy, deleteDoc, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
 const firebaseConfig = {
   apiKey: "AIzaSyDodRzIy-4-gfXa8GbGxpdVk1cSjgLZwt9",
   authDomain: "our-little-world-fb7c9.firebaseapp.com",
@@ -53,175 +52,78 @@ const firebaseConfig = {
   appId: "1:565364138094:web:fb16f51267b72e7832867f",
   measurementId: "G-Q51QKVDMJZ"
 };
-
 const ADMIN_UID = "eNpjqOGaOpWishMSnS0WJk2Mm1k2";
 const CLOUDINARY_CLOUD_NAME = "vfddba9s";
 const CLOUDINARY_UPLOAD_PRESET = "Our little world";
 const $ = id => document.getElementById(id);
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 
 $("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  $("loginStatus").textContent = "Signing in…";
-  try {
-    await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value);
-  } catch (err) {
-    console.error(err);
-    $("loginStatus").textContent = "Sign-in failed. Check the email and password.";
-  }
+  e.preventDefault(); $("loginStatus").textContent = "Signing in…";
+  try { await signInWithEmailAndPassword(auth, $("adminEmail").value.trim(), $("adminPassword").value); }
+  catch (err) { console.error(err); $("loginStatus").textContent = "Sign-in failed. Check the email and password."; }
 });
-
 onAuthStateChanged(auth, user => {
   const allowed = !!user && user.uid === ADMIN_UID;
   $("loginPanel").classList.toggle("hidden", allowed);
   $("dashboard").classList.toggle("hidden", !allowed);
-  if (user && !allowed) {
-    $("loginStatus").textContent = "This account is not the configured site administrator.";
-    signOut(auth);
-  }
-  if (allowed) {
-    loadMemories();
-    loadMessages();
-  }
+  if (user && !allowed) { $("loginStatus").textContent = "This account is not the configured site administrator."; signOut(auth); }
+  if (allowed) { loadMemories(); loadMessages(); }
 });
-
 $("logoutBtn").addEventListener("click", () => signOut(auth));
 
 async function uploadToCloudinary(file, resourceType) {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-  formData.append("folder", "our-little-world");
-  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`, {
-    method: "POST",
-    body: formData
-  });
+  const fd = new FormData(); fd.append("file", file); fd.append("upload_preset", CLOUDINARY_UPLOAD_PRESET); fd.append("folder", "our-little-world");
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`, {method:"POST",body:fd});
   const data = await response.json();
   if (!response.ok) throw new Error(data.error?.message || "Cloudinary upload failed");
   return data;
 }
-
 $("memoryForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const status = $("memoryStatus");
-  const file = $("memoryImage").files[0];
-  if (!file || !file.type.startsWith("image/")) {
-    status.textContent = "Please choose an image first.";
-    return;
-  }
+  const status = $("memoryStatus"), file = $("memoryImage").files[0];
+  if (!file || !file.type.startsWith("image/")) { status.textContent = "Please choose an image first."; return; }
   status.textContent = "Uploading photo…";
   try {
     const uploaded = await uploadToCloudinary(file, "image");
-    await addDoc(collection(db, "memories"), {
-      url: uploaded.secure_url,
-      cloudinaryPublicId: uploaded.public_id,
-      caption: $("memoryCaption").value.trim(),
-      date: $("memoryDate").value.trim(),
-      createdAt: Date.now()
-    });
-    $("memoryForm").reset();
-    status.textContent = "Memory added ♡";
-    await loadMemories();
-  } catch (err) {
-    console.error(err);
-    status.textContent = "Upload failed: " + err.message;
-  }
+    await addDoc(collection(db, "memories"), {url:uploaded.secure_url,cloudinaryPublicId:uploaded.public_id,caption:$("memoryCaption").value.trim(),date:$("memoryDate").value.trim(),createdAt:Date.now()});
+    $("memoryForm").reset(); status.textContent = "Memory added ♡"; await loadMemories();
+  } catch (err) { console.error(err); status.textContent = "Upload failed: " + err.message; }
 });
-
 $("musicForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const status = $("musicStatus");
-  const file = $("musicFile").files[0];
-  if (!file || !file.type.startsWith("audio/")) {
-    status.textContent = "Please choose an audio file.";
-    return;
-  }
+  const status = $("musicStatus"), file = $("musicFile").files[0];
+  if (!file || !file.type.startsWith("audio/")) { status.textContent = "Please choose an audio file."; return; }
   status.textContent = "Uploading song…";
   try {
     const uploaded = await uploadToCloudinary(file, "video");
-    await setDoc(doc(db, "site", "music"), {
-      url: uploaded.secure_url,
-      offset: Math.max(0, Number($("musicOffset").value || 0)),
-      publicId: uploaded.public_id,
-      updatedAt: Date.now()
-    });
-    $("musicForm").reset();
-    status.textContent = "Song saved ♡ Refresh the main site to test it.";
-  } catch (err) {
-    console.error(err);
-    status.textContent = "Audio upload failed: " + err.message + ". Check that the Cloudinary preset allows unsigned audio/video uploads.";
-  }
+    await setDoc(doc(db, "site", "music"), {url:uploaded.secure_url,offset:Math.max(0,Number($("musicOffset").value||0)),publicId:uploaded.public_id,updatedAt:Date.now()});
+    $("musicForm").reset(); status.textContent = "Song saved ♡ Refresh the main site to test it.";
+  } catch (err) { console.error(err); status.textContent = "Audio upload failed: " + err.message + ". Check that the Cloudinary preset allows unsigned audio/video uploads."; }
 });
-
 async function loadMemories() {
-  const list = $("adminMemoryList");
-  list.innerHTML = "";
+  const list = $("adminMemoryList"); list.innerHTML = "";
   try {
-    const snap = await getDocs(query(collection(db, "memories"), orderBy("createdAt", "asc")));
-    if (snap.empty) {
-      list.innerHTML = '<p class="muted">No memories yet. Add your first one above.</p>';
-      return;
-    }
+    const snap = await getDocs(query(collection(db,"memories"),orderBy("createdAt","asc")));
+    if (snap.empty) { list.innerHTML = '<p class="muted">No memories yet. Add your first one above.</p>'; return; }
     snap.forEach(d => {
-      const m = d.data();
-      const item = document.createElement("div");
-      item.className = "admin-memory-item";
-      const img = document.createElement("img");
-      img.src = m.url;
-      img.alt = "Memory";
-      const info = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = m.date || "Memory";
-      const p = document.createElement("p");
-      p.textContent = m.caption || "";
-      info.append(title, p);
-      const del = document.createElement("button");
-      del.type = "button";
-      del.textContent = "Delete";
-      del.addEventListener("click", async () => {
-        if (!confirm("Delete this memory from the website?")) return;
-        try {
-          await deleteDoc(doc(db, "memories", d.id));
-          await loadMemories();
-        } catch (err) {
-          alert("Could not delete this memory. Check Firestore rules.");
-        }
-      });
-      item.append(img, info, del);
-      list.append(item);
+      const m=d.data(), item=document.createElement("div"); item.className="admin-memory-item";
+      const img=document.createElement("img"); img.src=m.url; img.alt="Memory";
+      const info=document.createElement("div"), title=document.createElement("strong"), p=document.createElement("p");
+      title.textContent=m.date||"Memory"; p.textContent=m.caption||""; info.append(title,p);
+      const del=document.createElement("button"); del.type="button"; del.textContent="Delete";
+      del.addEventListener("click",async()=>{if(!confirm("Delete this memory from the website?"))return;try{await deleteDoc(doc(db,"memories",d.id));await loadMemories();}catch{alert("Could not delete this memory. Check Firestore rules.");}});
+      item.append(img,info,del); list.append(item);
     });
-  } catch (err) {
-    console.error(err);
-    list.innerHTML = '<p class="muted">Could not load memories. Check Firestore rules.</p>';
-  }
+  } catch(err) { console.error(err); list.innerHTML='<p class="muted">Could not load memories. Check Firestore rules.</p>'; }
 }
-
 async function loadMessages() {
-  const list = $("messagesList");
-  list.innerHTML = "";
+  const list=$("messagesList"); list.innerHTML="";
   try {
-    const snap = await getDocs(query(collection(db, "messages"), orderBy("createdAt", "desc")));
-    if (snap.empty) {
-      list.innerHTML = '<p class="muted">No messages yet.</p>';
-      return;
-    }
-    snap.forEach(d => {
-      const m = d.data();
-      const item = document.createElement("article");
-      item.className = "message-item";
-      const small = document.createElement("small");
-      small.textContent = (m.name || "Sofi") + " · " + new Date(m.createdAt).toLocaleString();
-      const p = document.createElement("p");
-      p.textContent = m.message || "";
-      item.append(small, p);
-      list.append(item);
-    });
-  } catch (err) {
-    console.error(err);
-    list.innerHTML = '<p class="muted">Could not load messages. Check Firestore rules.</p>';
-  }
+    const snap=await getDocs(query(collection(db,"messages"),orderBy("createdAt","desc")));
+    if(snap.empty){list.innerHTML='<p class="muted">No messages yet.</p>';return;}
+    snap.forEach(d=>{const m=d.data(),item=document.createElement("article");item.className="message-item";const small=document.createElement("small"),p=document.createElement("p");small.textContent=(m.name||"Sofi")+" · "+new Date(m.createdAt).toLocaleString();p.textContent=m.message||"";item.append(small,p);list.append(item);});
+  } catch(err) { console.error(err); list.innerHTML='<p class="muted">Could not load messages. Check Firestore rules.</p>'; }
 }
 </script>
 </body>
